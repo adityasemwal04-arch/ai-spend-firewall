@@ -1,0 +1,11 @@
+{
+  "name": "ai-spend-firewall",
+  "version": "0.1.0",
+  "description": "Drop-in AI API proxy with per-tenant USD budget caps, automatic cheap-model fallback, and burn-rate alerts.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  }
+}
