@@ -47,13 +47,15 @@ export function createFirewallServer({
   };
 
   return http.createServer(async (req, res) => {
-    if (req.method === 'GET' && req.url === '/') {
+    const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+
+    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(DASHBOARD_HTML);
+      res.end(req.method === 'HEAD' ? undefined : DASHBOARD_HTML);
       return;
     }
 
-    if (req.method === 'POST' && req.url === '/firewall/cap') {
+    if (req.method === 'POST' && pathname === '/firewall/cap') {
       try {
         const body = await readJsonBody(req);
         const capUsd = Number(body.capUsd);
@@ -67,11 +69,13 @@ export function createFirewallServer({
       }
     }
 
-    if (req.method === 'GET' && req.url === '/firewall/health') {
-      return sendJson(res, 200, { status: 'ok', service: 'ai-spend-firewall' });
+    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/firewall/health') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ status: 'ok', service: 'ai-spend-firewall' }));
+      return;
     }
 
-    if (req.method === 'GET' && req.url === '/firewall/metrics') {
+    if (req.method === 'GET' && pathname === '/firewall/metrics') {
       return sendJson(res, 200, { tenants: ledger.snapshot(), alerts });
     }
 
@@ -166,8 +170,9 @@ export function createFirewallServer({
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const PORT = Number(process.env.PORT) || 8090;
+  const HOST = process.env.HOST || '0.0.0.0';
   const server = createFirewallServer();
-  server.listen(PORT, () => {
-    console.log(`[AI Spend Firewall] Listening on http://localhost:${PORT}`);
+  server.listen(PORT, HOST, () => {
+    console.log(`[AI Spend Firewall] Listening on http://${HOST}:${PORT}`);
   });
 }
