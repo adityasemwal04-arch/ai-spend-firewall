@@ -1,5 +1,7 @@
 # AI Spend & Fallback Firewall
 
+**Live Demo:** https://ai-spend-firewall.onrender.com/
+
 Drop-in AI API proxy that stops runaway LLM bills with **per-tenant daily USD caps**, **automatic cheap-model downgrade at 80%**, **hard block at 100%**, **provider 429 fallback**, **atomic Redis Lua spend tracking**, and **free Telegram burn-rate alerts**.
 
 ## Features
